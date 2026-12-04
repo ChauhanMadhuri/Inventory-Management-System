@@ -1,14 +1,15 @@
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import {
   FiGrid, FiBox, FiLayers, FiShoppingBag, FiActivity,
   FiTruck, FiUsers, FiGlobe, FiLogOut, FiMenu, FiX
 } from "react-icons/fi";
 import { useAuth } from "../../context/AuthContext";
 
+const CLIENT_URL = import.meta.env.VITE_CLIENT_URL || "http://localhost:5173";
+
 const AdminSidebar = () => {
   const location = useLocation();
-  const navigate = useNavigate();
   const { logout, user } = useAuth();
   const [open, setOpen] = useState(false);
 
@@ -24,7 +25,7 @@ const AdminSidebar = () => {
 
   const handleLogout = () => {
     logout();
-    navigate("/admin/login");
+    window.location.href = `${CLIENT_URL}/login`;
   };
 
   const navigation = (mobile = false) => (
@@ -53,7 +54,7 @@ const AdminSidebar = () => {
           <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-orange-500 text-xs font-bold text-white">{user?.name?.charAt(0) || "A"}</div>
           <div className="min-w-0"><p className="truncate text-xs font-bold text-white">{user?.name || "Admin"}</p><p className="truncate text-[10px] text-slate-400">{user?.email || "admin@inventory.com"}</p></div>
         </div>
-        <a href="http://localhost:5173/" className="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"><FiGlobe className="text-base" />Customer Storefront</a>
+        <a href={CLIENT_URL} className="flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-semibold text-slate-400 transition hover:bg-slate-800 hover:text-white"><FiGlobe className="text-base" />Customer Storefront</a>
         <button onClick={handleLogout} className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left text-xs font-semibold text-rose-400 transition hover:bg-rose-950/30 hover:text-rose-300"><FiLogOut className="text-base" />Sign Out</button>
       </div>
     </>

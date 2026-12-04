@@ -1,4 +1,3 @@
-
 import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 
@@ -42,6 +41,7 @@ function App() {
       <CartProvider>
         <BrowserRouter>
           <Routes>
+            {/* ================= CUSTOMER PANEL ROUTES ================= */}
             <Route
               path="/"
               element={
@@ -51,6 +51,7 @@ function App() {
               }
             />
 
+            {/* Common Login & Register */}
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
 
@@ -144,7 +145,7 @@ function App() {
             <Route path="/products" element={<Navigate to="/product" replace />} />
             <Route path="/categories" element={<Navigate to="/category" replace />} />
 
-            {/* Redirect unknown routes to Home */}
+            {/* Catch-all redirect to Home */}
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </BrowserRouter>

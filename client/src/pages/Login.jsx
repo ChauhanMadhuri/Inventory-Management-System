@@ -1,11 +1,13 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+
+const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174";
 
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { login } = useAuth();
+  const { login, isAuthenticated } = useAuth();
 
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -16,6 +18,12 @@ const Login = () => {
   });
 
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      navigate("/", { replace: true });
+    }
+  }, [isAuthenticated, navigate]);
 
   const handleChange = (e) => {
     setFormData({
@@ -33,15 +41,15 @@ const Login = () => {
       setLoading(true);
 
       const res = await login(formData.email.trim(), formData.password);
-
       const role = res.user?.role?.toLowerCase();
-      const redirectPath = location.state?.from?.pathname;
 
       if (role === "admin") {
-        navigate(redirectPath || "/admin/dashboard");
-      } else {
-        navigate(redirectPath || "/");
+        window.location.href = `${ADMIN_URL}/admin/dashboard?token=${encodeURIComponent(res.token)}`;
+        return;
       }
+
+      const from = location.state?.from?.pathname;
+      navigate(from || "/", { replace: true });
     } catch (err) {
       setError(
         err.response?.data?.message ||
@@ -51,12 +59,6 @@ const Login = () => {
     } finally {
       setLoading(false);
     }
-  };
-
-  // Demo Login Quick-Fill
-  const fillDemo = (email, pass) => {
-    setFormData({ email, password: pass });
-    setError("");
   };
 
   return (
@@ -94,27 +96,11 @@ const Login = () => {
             </div>
           </div>
 
-          {/* Quick Demo Logins Box */}
-          <div className="mt-8 bg-black/15 p-4 rounded-2xl border border-white/20">
-            <p className="text-xs font-semibold uppercase tracking-wider text-orange-100 mb-2">
-              ⚡ Quick Demo Credentials
+          <div className="mt-8 pt-6 border-t border-white/20">
+            <h2 className="text-xl font-bold">InventoryStore.</h2>
+            <p className="text-orange-100 text-xs mt-1">
+              Everything You Need, All in One Place.
             </p>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo("customer@inventory.com", "customer123")}
-                className="bg-white/20 hover:bg-white/30 text-white text-xs px-3 py-1.5 rounded-lg transition"
-              >
-                Demo Customer
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo("admin@inventory.com", "admin123")}
-                className="bg-white/20 hover:bg-white/30 text-white text-xs px-3 py-1.5 rounded-lg transition"
-              >
-                Demo Admin
-              </button>
-            </div>
           </div>
         </div>
 
@@ -201,15 +187,6 @@ const Login = () => {
                 Register Now
               </Link>
             </p>
-
-            <div className="pt-2">
-              <Link
-                to="/admin/login"
-                className="text-xs text-gray-400 hover:text-[#FF6900] transition"
-              >
-                Go to Dedicated Admin Portal →
-              </Link>
-            </div>
 
             <div>
               <Link

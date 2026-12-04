@@ -3,12 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/logo.png";
 import {
   FiShoppingCart,
-  FiUser,
   FiMenu,
   FiX,
   FiLogOut,
   FiPackage,
-  FiShield,
   FiChevronDown
 } from "react-icons/fi";
 import { useAuth } from "../context/AuthContext";
@@ -21,6 +19,9 @@ const Navbar = () => {
 
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
   const { totalItems } = useCart();
+
+  // Only show client info when logged in as a non-admin client
+  const isClientLoggedIn = isAuthenticated && !isAdmin;
 
   const navLinks = [
     { name: "Home", link: "/" },
@@ -79,8 +80,8 @@ const Navbar = () => {
               )}
             </Link>
 
-            {/* User Dropdown or Login */}
-            {isAuthenticated ? (
+            {/* Client Dropdown or Login */}
+            {isClientLoggedIn ? (
               <div className="relative">
                 <button
                   onClick={() => setUserDropdown(!userDropdown)}
@@ -89,7 +90,7 @@ const Navbar = () => {
                   <div className="w-8 h-8 rounded-full bg-[#FF6900] text-white flex items-center justify-center font-bold">
                     {user?.name?.charAt(0).toUpperCase() || "U"}
                   </div>
-                  <span className="max-w-[120px] truncate">{user?.name}</span>
+                  <span className="max-w-[140px] truncate">{user?.name}</span>
                   <FiChevronDown className={`transition-transform duration-200 ${userDropdown ? "rotate-180" : ""}`} />
                 </button>
 
@@ -102,9 +103,6 @@ const Navbar = () => {
                       <p className="text-xs text-gray-400">Signed in as</p>
                       <p className="text-sm font-bold text-gray-900 truncate">{user?.name}</p>
                       <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-semibold uppercase bg-orange-100 text-[#FF6900]">
-                        {user?.role}
-                      </span>
                     </div>
 
                     <Link
@@ -114,16 +112,6 @@ const Navbar = () => {
                     >
                       <FiPackage className="text-base" /> My Orders
                     </Link>
-
-                    {isAdmin && (
-                      <Link
-                        to="/admin/dashboard"
-                        onClick={() => setUserDropdown(false)}
-                        className="flex items-center gap-3 px-4 py-2.5 text-sm text-[#FF6900] font-semibold hover:bg-orange-50 transition"
-                      >
-                        <FiShield className="text-base" /> Admin Dashboard
-                      </Link>
-                    )}
 
                     <div className="border-t border-gray-100 my-1"></div>
 
@@ -144,13 +132,6 @@ const Navbar = () => {
                 >
                   Login
                 </Link>
-                {/* <Link
-                  to="/admin/login"
-                  className="border border-gray-200 hover:border-[#FF6900] text-gray-600 hover:text-[#FF6900] px-3 py-2.5 rounded-xl text-xs font-semibold transition"
-                  title="Admin Portal"
-                >
-                  Admin
-                </Link> */}
               </div>
             )}
           </div>
@@ -192,7 +173,7 @@ const Navbar = () => {
             </div>
 
             <div className="border-t border-gray-100 pt-3">
-              {isAuthenticated ? (
+              {isClientLoggedIn ? (
                 <div className="space-y-2">
                   <div className="px-3 py-2 bg-orange-50 rounded-lg">
                     <p className="font-bold text-gray-900 text-sm">{user?.name}</p>
@@ -205,15 +186,6 @@ const Navbar = () => {
                   >
                     <FiPackage /> My Orders
                   </Link>
-                  {isAdmin && (
-                    <Link
-                      to="/admin/dashboard"
-                      onClick={() => setMenuOpen(false)}
-                      className="flex items-center gap-2 px-3 py-2 text-[#FF6900] font-semibold"
-                    >
-                      <FiShield /> Admin Dashboard
-                    </Link>
-                  )}
                   <button
                     onClick={() => {
                       handleLogout();
@@ -239,13 +211,6 @@ const Navbar = () => {
                     className="w-full border border-gray-300 text-gray-700 text-center py-2.5 rounded-lg font-medium"
                   >
                     Register
-                  </Link>
-                  <Link
-                    to="/admin/login"
-                    onClick={() => setMenuOpen(false)}
-                    className="w-full text-center text-xs text-gray-500 hover:text-[#FF6900] py-1"
-                  >
-                    Admin Portal
                   </Link>
                 </div>
               )}

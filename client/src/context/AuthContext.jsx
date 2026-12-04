@@ -16,7 +16,7 @@ export const AuthProvider = ({ children }) => {
   const [token, setToken] = useState(() => localStorage.getItem("token") || "");
   const [loading, setLoading] = useState(true);
 
-  // Re-verify current session on reload
+  // Re-verify current customer session on reload
   useEffect(() => {
     const checkAuth = async () => {
       const storedToken = localStorage.getItem("token");
@@ -24,8 +24,12 @@ export const AuthProvider = ({ children }) => {
         try {
           const res = await API.get("/auth/me");
           if (res.data?.success && res.data.user) {
-            setUser(res.data.user);
-            localStorage.setItem("user", JSON.stringify(res.data.user));
+            if (res.data.user.role === "admin") {
+              logout();
+            } else {
+              setUser(res.data.user);
+              localStorage.setItem("user", JSON.stringify(res.data.user));
+            }
           }
         } catch (error) {
           console.warn("Session check failed:", error.message);
@@ -38,12 +42,17 @@ export const AuthProvider = ({ children }) => {
     checkAuth();
   }, []);
 
-  // Customer / General Login
+  // Common Login: Customer stays on Client, Admin is handed off to Admin Panel
   const login = async (email, password) => {
     const res = await API.post("/auth/login", { email, password });
     const data = res.data;
 
     if (data.success && data.token && data.user) {
+      if (data.user.role?.toLowerCase() === "admin") {
+        // Do not store admin session on the Client side
+        return data;
+      }
+
       setToken(data.token);
       setUser(data.user);
       localStorage.setItem("token", data.token);
@@ -51,25 +60,6 @@ export const AuthProvider = ({ children }) => {
       return data;
     } else {
       throw new Error(data.message || "Login failed");
-    }
-  };
-
-  // Admin Login: enforces role === "admin"
-  const adminLogin = async (email, password) => {
-    const res = await API.post("/auth/login", { email, password });
-    const data = res.data;
-
-    if (data.success && data.token && data.user) {
-      if (data.user.role !== "admin") {
-        throw new Error("Access denied. Admin privileges required.");
-      }
-      setToken(data.token);
-      setUser(data.user);
-      localStorage.setItem("token", data.token);
-      localStorage.setItem("user", JSON.stringify(data.user));
-      return data;
-    } else {
-      throw new Error(data.message || "Admin login failed");
     }
   };
 
@@ -97,7 +87,6 @@ export const AuthProvider = ({ children }) => {
         token,
         loading,
         login,
-        adminLogin,
         register,
         logout,
         isAuthenticated,

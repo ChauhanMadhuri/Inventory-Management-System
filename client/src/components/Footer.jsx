@@ -59,7 +59,7 @@ const ClientFooter = () => {
               <li><Link to="/contact" className="hover:text-[#FF6900] transition">Contact Us</Link></li>
               <li><Link to="/orders" className="hover:text-[#FF6900] transition">Track Orders</Link></li>
               <li><Link to="/cart" className="hover:text-[#FF6900] transition">Shopping Cart</Link></li>
-              <li><Link to="/admin/login" className="hover:text-[#FF6900] transition">Admin Portal</Link></li>
+              <li><Link to="/login" className="hover:text-[#FF6900] transition">Account Login</Link></li>
             </ul>
           </div>
 

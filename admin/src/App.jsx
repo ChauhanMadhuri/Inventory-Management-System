@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
   BrowserRouter,
@@ -11,7 +10,6 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
 // Admin Pages
-import AdminLogin from "./pages/AdminLogin";
 import Dashboard from "./pages/Dashboard";
 import ManageProducts from "./pages/ManageProducts";
 import ManageCategory from "./pages/ManageCategory";
@@ -25,18 +23,11 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
-
-          {/* Admin Login */}
-          <Route
-            path="/admin/login"
-            element={<AdminLogin />}
-          />
-
           {/* Dashboard */}
           <Route
             path="/admin/dashboard"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <Dashboard />
               </ProtectedRoute>
             }
@@ -46,7 +37,7 @@ function App() {
           <Route
             path="/admin/products"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageProducts />
               </ProtectedRoute>
             }
@@ -56,7 +47,7 @@ function App() {
           <Route
             path="/admin/categories"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageCategory />
               </ProtectedRoute>
             }
@@ -66,7 +57,7 @@ function App() {
           <Route
             path="/admin/orders"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageOrders />
               </ProtectedRoute>
             }
@@ -76,7 +67,7 @@ function App() {
           <Route
             path="/admin/stock"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageStock />
               </ProtectedRoute>
             }
@@ -86,7 +77,7 @@ function App() {
           <Route
             path="/admin/suppliers"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageSuppliers />
               </ProtectedRoute>
             }
@@ -96,23 +87,15 @@ function App() {
           <Route
             path="/admin/customers"
             element={
-              <ProtectedRoute requireAdmin>
+              <ProtectedRoute>
                 <ManageCustomers />
               </ProtectedRoute>
             }
           />
 
           {/* Default Routes */}
-          <Route
-            path="/"
-            element={<Navigate to="/admin/login" replace />}
-          />
-
-          <Route
-            path="*"
-            element={<Navigate to="/admin/login" replace />}
-          />
-
+          <Route path="/" element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="*" element={<Navigate to="/admin/dashboard" replace />} />
         </Routes>
       </BrowserRouter>
     </AuthProvider>
