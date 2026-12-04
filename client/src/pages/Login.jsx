@@ -2,8 +2,6 @@ import React, { useState, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 
-const ADMIN_URL = import.meta.env.VITE_ADMIN_URL || "http://localhost:5174";
-
 const Login = () => {
   const navigate = useNavigate();
   const location = useLocation();
@@ -39,15 +37,7 @@ const Login = () => {
 
     try {
       setLoading(true);
-
-      const res = await login(formData.email.trim(), formData.password);
-      const role = res.user?.role?.toLowerCase();
-
-      if (role === "admin") {
-        window.location.href = `${ADMIN_URL}/admin/dashboard?token=${encodeURIComponent(res.token)}`;
-        return;
-      }
-
+      await login(formData.email.trim(), formData.password);
       const from = location.state?.from?.pathname;
       navigate(from || "/", { replace: true });
     } catch (err) {
@@ -75,7 +65,7 @@ const Login = () => {
             </h1>
 
             <p className="text-sm text-orange-50 leading-7 mb-8">
-              Login to your account to manage your shopping cart, track shipments, and explore the latest collection.
+              Login to your customer account to manage your shopping cart, track shipments, and explore the latest collection.
             </p>
 
             <div className="space-y-4">
@@ -108,10 +98,10 @@ const Login = () => {
         <div className="p-6 sm:p-12 flex flex-col justify-center">
           <div className="mb-8">
             <h2 className="text-2xl font-bold text-[#111827]">
-              Login to Your Account
+              Customer Login
             </h2>
             <p className="text-gray-500 text-sm mt-1">
-              Please enter your login details to continue.
+              Please enter your customer login details to continue.
             </p>
           </div>
 

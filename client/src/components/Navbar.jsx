@@ -17,11 +17,11 @@ const Navbar = () => {
   const [menuOpen, setMenuOpen] = useState(false);
   const [userDropdown, setUserDropdown] = useState(false);
 
-  const { user, isAuthenticated, isAdmin, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { totalItems } = useCart();
 
-  // Only show client info when logged in as a non-admin client
-  const isClientLoggedIn = isAuthenticated && !isAdmin;
+  // Only show client info when logged in as a customer
+  const isClientLoggedIn = isAuthenticated && user?.role === "customer";
 
   const navLinks = [
     { name: "Home", link: "/" },

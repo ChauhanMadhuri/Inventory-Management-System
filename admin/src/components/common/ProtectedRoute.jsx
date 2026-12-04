@@ -1,25 +1,10 @@
-import React, { useEffect } from "react";
+import React from "react";
+import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
-
-const CLIENT_URL = import.meta.env.VITE_CLIENT_URL || "http://localhost:5173";
-
-const RedirectToCommonLogin = () => {
-  useEffect(() => {
-    window.location.replace(`${CLIENT_URL}/login`);
-  }, []);
-
-  return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-900 text-white">
-      <div className="flex flex-col items-center gap-3">
-        <div className="w-10 h-10 border-4 border-orange-500 border-t-transparent rounded-full animate-spin"></div>
-        <p className="text-sm text-slate-300 font-medium">Redirecting to login...</p>
-      </div>
-    </div>
-  );
-};
 
 const ProtectedRoute = ({ children }) => {
   const { isAuthenticated, isAdmin, loading } = useAuth();
+  const location = useLocation();
 
   if (loading) {
     return (
@@ -33,7 +18,7 @@ const ProtectedRoute = ({ children }) => {
   }
 
   if (!isAuthenticated || !isAdmin) {
-    return <RedirectToCommonLogin />;
+    return <Navigate to="/admin/login" state={{ from: location }} replace />;
   }
 
   return children;

@@ -79,7 +79,7 @@ const registerUser = async (req, res) => {
 // ===============================
 const loginUser = async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { email, password, expectedRole } = req.body;
 
     // Check Required Fields
     if (!email || !password) {
@@ -119,6 +119,18 @@ const loginUser = async (req, res) => {
       return res.status(401).json({
         success: false,
         message: "Invalid email or password"
+      });
+    }
+
+    // Enforce panel role when expectedRole is specified
+    if (expectedRole && user.role !== expectedRole) {
+      const roleMessage =
+        expectedRole === "admin"
+          ? "Access denied. Only Admins can log in to the Admin Panel."
+          : "Access denied. Only Customers can log in to the Customer Panel.";
+      return res.status(403).json({
+        success: false,
+        message: roleMessage
       });
     }
 

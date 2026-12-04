@@ -10,6 +10,7 @@ import { AuthProvider } from "./context/AuthContext";
 import ProtectedRoute from "./components/common/ProtectedRoute";
 
 // Admin Pages
+import AdminLogin from "./pages/AdminLogin";
 import Dashboard from "./pages/Dashboard";
 import ManageProducts from "./pages/ManageProducts";
 import ManageCategory from "./pages/ManageCategory";
@@ -23,6 +24,9 @@ function App() {
     <AuthProvider>
       <BrowserRouter>
         <Routes>
+          {/* Admin Login */}
+          <Route path="/admin/login" element={<AdminLogin />} />
+
           {/* Dashboard */}
           <Route
             path="/admin/dashboard"

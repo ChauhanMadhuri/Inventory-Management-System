@@ -4,10 +4,10 @@ const API = axios.create({
   baseURL: import.meta.env.VITE_API_URL || "http://localhost:5000/api",
 });
 
-// Request Interceptor: Attach JWT Token
+// Request Interceptor: Attach Customer JWT Token
 API.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("token");
+    const token = localStorage.getItem("customer_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -21,13 +21,11 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      // If token expired or invalid, clear localStorage if not on login page
       const currentPath = window.location.pathname;
       if (!currentPath.includes("login") && !currentPath.includes("register")) {
-        // Only clear if token was present
-        if (localStorage.getItem("token")) {
-          localStorage.removeItem("token");
-          localStorage.removeItem("user");
+        if (localStorage.getItem("customer_token")) {
+          localStorage.removeItem("customer_token");
+          localStorage.removeItem("customer_user");
         }
       }
     }
